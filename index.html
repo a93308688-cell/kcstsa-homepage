@@ -821,16 +821,24 @@ footer{background:#060F1E;color:rgba(255,255,255,.6);padding:70px 0 34px;font-si
     </div>
     <form id="fm" class="rv d1" novalidate>
       <h3><span class="ko">참가 신청서</span><span class="zh">报名表</span></h3>
-      <p><span class="ko">4개 항목만 적어 주세요.</span><span class="zh">只需填写4项。</span></p>
+      <p><span class="ko">기업 정보를 적어 주세요.</span><span class="zh">请填写企业信息。</span></p>
       <div class="row">
-        <div class="f"><label><span class="ko">회사명</span><span class="zh">公司名称</span> <em>*</em></label><input name="company"></div>
-        <div class="f"><label><span class="ko">담당자 이름</span><span class="zh">负责人姓名</span> <em>*</em></label><input name="person"></div>
+        <div class="f"><label><span class="ko">기업명</span><span class="zh">公司名称</span> <em>*</em></label><input name="company" autocomplete="organization"></div>
+        <div class="f"><label><span class="ko">대표자명</span><span class="zh">公司代表姓名</span> <em>*</em></label><input name="ceo"></div>
       </div>
       <div class="row">
-        <div class="f"><label><span class="ko">연락처</span><span class="zh">联系电话</span> <em>*</em></label><input name="phone"></div>
-        <div class="f"><label><span class="ko">이메일</span><span class="zh">邮箱</span> <em>*</em></label><input name="email" type="email"></div>
+        <div class="f"><label><span class="ko">담당자 성함</span><span class="zh">负责人姓名</span> <em>*</em></label><input name="person" autocomplete="name"></div>
+        <div class="f"><label><span class="ko">직책</span><span class="zh">负责人职务</span> <em>*</em></label><input name="pos"></div>
       </div>
-      <div class="f"><label><span class="ko">제품 한 줄 소개</span><span class="zh">产品简介（一句话）</span></label><input name="field" placeholder="예) 일회용 초음파 복강경 조직절제기"></div>
+      <div class="row">
+        <div class="f"><label><span class="ko">연락처</span><span class="zh">联系电话</span> <em>*</em></label><input name="phone" autocomplete="tel"></div>
+        <div class="f"><label><span class="ko">이메일</span><span class="zh">邮箱</span> <em>*</em></label><input name="email" type="email" autocomplete="email"></div>
+      </div>
+      <div class="row">
+        <div class="f"><label><span class="ko">홈페이지 (선택)</span><span class="zh">网站（可选）</span></label><input name="web" placeholder="https://"></div>
+        <div class="f"><label><span class="ko">본점 주소</span><span class="zh">公司总部地址</span> <em>*</em></label><input name="addr" autocomplete="street-address"></div>
+      </div>
+      <div class="f"><label><span class="ko">제품·기술 소개</span><span class="zh">产品·技术介绍</span> <em>*</em></label><textarea name="field" rows="3" placeholder="예) 일회용 초음파 복강경 조직절제기 — 주요 특징과 인증 현황을 2~3줄로 적어 주세요."></textarea></div>
       <input type="hidden" name="msg" value="">
       <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:4px 0 14px;cursor:pointer"><input type="checkbox" name="agree" style="margin-top:3px"><span><span class="ko">개인정보 수집·이용(상담 목적)에 동의합니다</span><span class="zh">我同意收集和使用个人信息（用于咨询目的）</span></span></label>
       <button type="submit" class="btn btn-p"><span class="ko">신청하기</span><span class="zh">提交申请</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
@@ -980,18 +988,22 @@ fm.addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, zh = document.documentElement.lang === 'zh';
   if (f._honey.value) return;                       // 스팸 차단
-  for (const n of ['company','person','phone','email']) if (!f[n].value.trim()) { f[n].focus(); say(false,'필수 항목을 입력해 주세요.','请填写必填项。'); return; }
+  for (const n of ['company','ceo','person','pos','phone','email','addr','field']) if (!f[n].value.trim()) { f[n].focus(); say(false,'필수 항목을 입력해 주세요.','请填写必填项。'); return; }
   if (!f.agree.checked) { say(false,'개인정보 수집·이용에 동의해 주세요.','请同意我们收集和使用您的个人信息。'); return; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())) { f.email.focus(); say(false,'이메일 형식을 확인해 주세요.','请检查邮箱格式。'); return; }
   const it = [...f.querySelectorAll('input[name=it]:checked')].map(i=>i.value).join(', ') || '-';
   const data = {
     _subject: `[CKMDM 2027 참가 신청] ${f.company.value.trim()} / ${f.person.value.trim()}`,
     _template: 'table', _captcha: 'false', _replyto: f.email.value.trim(),
-    '회사명 / 公司名称': f.company.value.trim(),
-    '담당자·직함 / 联系人': f.person.value.trim(),
+    '기업명 / 公司名称': f.company.value.trim(),
+    '대표자 / 公司代表': f.ceo.value.trim(),
+    '담당자 / 负责人': f.person.value.trim(),
+    '직책 / 职务': f.pos.value.trim(),
     '연락처 / 电话': f.phone.value.trim(),
     '이메일 / 邮箱': f.email.value.trim(),
-    '제품 소개 / 产品简介': f.field.value.trim() || '-',
+    '홈페이지 / 网站': f.web.value.trim() || '-',
+    '본점 주소 / 总部地址': f.addr.value.trim(),
+    '제품·기술 소개 / 产品·技术介绍': f.field.value.trim() || '-',
     '관심 프로그램 / 感兴趣项目': it,
     '문의 내용 / 咨询内容': f.msg.value.trim() || '-',
     '신청 언어 / 语言': zh ? '中文' : '한국어',
@@ -1005,7 +1017,7 @@ fm.addEventListener('submit', async e => {
   const summary = '[CKMDM 2027 참가 신청] ' + no + '\n' + Object.entries(data).filter(([k])=>k.charAt(0)!=='_').map(([k,v])=>k+': '+v).join('\n') + '\n\n접수 경로: ckmdm.com 참가 상담 신청서';
   try {
     await fetch(GAS_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body: JSON.stringify({ no, source:'ckmdm.com 참가상담', co:f.company.value.trim(), nm:f.person.value.trim(), ph:f.phone.value.trim(), em:f.email.value.trim(), ind:f.field.value, prod:it, msg:f.msg.value.trim()||'-', member:false, summary }) });
+      body: JSON.stringify({ no, source:'ckmdm.com 참가상담', co:f.company.value.trim(), ceo:f.ceo.value.trim(), nm:f.person.value.trim(), pos:f.pos.value.trim(), ph:f.phone.value.trim(), em:f.email.value.trim(), web:f.web.value.trim(), addr:f.addr.value.trim(), ind:'의료기기', prod:f.field.value.trim(), msg:f.msg.value.trim()||'-', member:false, summary }) });
     f.reset();
     say(true,'✓ 신청이 접수되었습니다. (접수번호 '+no+') 협회 담당자가 빠르게 연락드리겠습니다.','✓ 申请已提交（编号 '+no+'），协会负责人将尽快与您联系。');
   } catch (err) {
