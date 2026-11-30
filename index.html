@@ -839,6 +839,9 @@ footer{background:#060F1E;color:rgba(255,255,255,.6);padding:70px 0 34px;font-si
         <div class="f"><label><span class="ko">본점 주소</span><span class="zh">公司总部地址</span> <em>*</em></label><input name="addr" autocomplete="street-address"></div>
       </div>
       <div class="f"><label><span class="ko">제품·기술 소개</span><span class="zh">产品·技术介绍</span> <em>*</em></label><textarea name="field" rows="3" placeholder="예) 일회용 초음파 복강경 조직절제기 — 주요 특징과 인증 현황을 2~3줄로 적어 주세요."></textarea></div>
+      <div class="f"><label><span class="ko">2027 CKMDM 참가 의향</span><span class="zh">2027 CKMDM 参会意向</span> <em>*</em></label><div class="chips"><label><input type="radio" name="intent" value="참가"><span class="ko">참가</span><span class="zh">参加</span></label><label><input type="radio" name="intent" value="검토 중"><span class="ko">검토 중</span><span class="zh">考虑中</span></label></div></div>
+      <div class="f"><label><span class="ko">원하는 중국 파트너 (복수 선택)</span><span class="zh">希望对接的中国合作方（可多选）</span> <em>*</em></label><div class="chips"><label><input type="checkbox" name="ptype" value="총판·유통"><span class="ko">총판·유통</span><span class="zh">总代理·流通</span></label><label><input type="checkbox" name="ptype" value="병원"><span class="ko">병원</span><span class="zh">医院</span></label><label><input type="checkbox" name="ptype" value="현지 생산(위고 산업단지)"><span class="ko">현지 생산(위고 산업단지)</span><span class="zh">本地生产（威高产业园）</span></label><label><input type="checkbox" name="ptype" value="투자사"><span class="ko">투자사</span><span class="zh">投资机构</span></label></div></div>
+      <div class="f"><label><span class="ko">중국 인허가(NMPA) 상태</span><span class="zh">中国注册（NMPA）状态</span> <em>*</em></label><div class="chips"><label><input type="radio" name="nmpa" value="완료"><span class="ko">완료</span><span class="zh">已完成</span></label><label><input type="radio" name="nmpa" value="진행 중"><span class="ko">진행 중</span><span class="zh">进行中</span></label><label><input type="radio" name="nmpa" value="미착수"><span class="ko">미착수</span><span class="zh">未开始</span></label></div></div>
       <input type="hidden" name="msg" value="">
       <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:4px 0 14px;cursor:pointer"><input type="checkbox" name="agree" style="margin-top:3px"><span><span class="ko">개인정보 수집·이용(상담 목적)에 동의합니다</span><span class="zh">我同意收集和使用个人信息（用于咨询目的）</span></span></label>
       <button type="submit" class="btn btn-p"><span class="ko">신청하기</span><span class="zh">提交申请</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
@@ -989,6 +992,8 @@ fm.addEventListener('submit', async e => {
   const f = e.target, zh = document.documentElement.lang === 'zh';
   if (f._honey.value) return;                       // 스팸 차단
   for (const n of ['company','ceo','person','pos','phone','email','addr','field']) if (!f[n].value.trim()) { f[n].focus(); say(false,'필수 항목을 입력해 주세요.','请填写必填项。'); return; }
+  const pick = n => [...f.querySelectorAll('input[name='+n+']:checked')].map(i=>i.value);
+  if (!pick('intent').length || !pick('ptype').length || !pick('nmpa').length) { say(false,'참가 의향·원하는 중국 파트너·인허가 상태를 선택해 주세요.','请选择参会意向、希望对接的合作方和注册状态。'); return; }
   if (!f.agree.checked) { say(false,'개인정보 수집·이용에 동의해 주세요.','请同意我们收集和使用您的个人信息。'); return; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())) { f.email.focus(); say(false,'이메일 형식을 확인해 주세요.','请检查邮箱格式。'); return; }
   const it = [...f.querySelectorAll('input[name=it]:checked')].map(i=>i.value).join(', ') || '-';
@@ -1004,6 +1009,9 @@ fm.addEventListener('submit', async e => {
     '홈페이지 / 网站': f.web.value.trim() || '-',
     '본점 주소 / 总部地址': f.addr.value.trim(),
     '제품·기술 소개 / 产品·技术介绍': f.field.value.trim() || '-',
+    '2027 참가 의향 / 参会意向': pick('intent').join(', '),
+    '원하는 중국 파트너 / 希望合作方': pick('ptype').join(', '),
+    '중국 인허가(NMPA) / 注册状态': pick('nmpa').join(', '),
     '관심 프로그램 / 感兴趣项目': it,
     '문의 내용 / 咨询内容': f.msg.value.trim() || '-',
     '신청 언어 / 语言': zh ? '中文' : '한국어',
@@ -1014,10 +1022,10 @@ fm.addEventListener('submit', async e => {
   // kcai.my와 같은 구글 시트 신청 DB(Apps Script)로 접수 → kcstsa@nate.com 알림
   const pad = n => String(n).padStart(2,'0'), dt = new Date();
   const no = 'CKMDM-' + String(dt.getFullYear()).slice(2) + pad(dt.getMonth()+1) + pad(dt.getDate()) + '-' + pad(dt.getHours()) + pad(dt.getMinutes()) + pad(dt.getSeconds());
-  const summary = '[CKMDM 2027 참가 신청] ' + no + '\n' + Object.entries(data).filter(([k])=>k.charAt(0)!=='_').map(([k,v])=>k+': '+v).join('\n') + '\n\n접수 경로: ckmdm.com 참가 상담 신청서';
+  const summary = '[CKMDM 2027 참가 신청] ' + no + '\n' + Object.entries(data).filter(([k])=>k.charAt(0)!=='_').map(([k,v])=>k+': '+v).join('\n') + '\n\n접수 경로: ckmdm.com 참가 신청서(사전 매칭)';
   try {
     await fetch(GAS_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body: JSON.stringify({ no, source:'ckmdm.com 참가상담', co:f.company.value.trim(), ceo:f.ceo.value.trim(), nm:f.person.value.trim(), pos:f.pos.value.trim(), ph:f.phone.value.trim(), em:f.email.value.trim(), web:f.web.value.trim(), addr:f.addr.value.trim(), ind:'의료기기', prod:f.field.value.trim(), msg:f.msg.value.trim()||'-', member:false, summary }) });
+      body: JSON.stringify({ no, source:'ckmdm.com 참가상담', src: (new URLSearchParams(location.search).get('src') ? 'ckmdm.com · ' + new URLSearchParams(location.search).get('src') : 'ckmdm.com'), goal: pick('ptype'), stage: 'NMPA ' + pick('nmpa').join(', '), when: '2027 CKMDM ' + pick('intent').join(', '), co:f.company.value.trim(), ceo:f.ceo.value.trim(), nm:f.person.value.trim(), pos:f.pos.value.trim(), ph:f.phone.value.trim(), em:f.email.value.trim(), web:f.web.value.trim(), addr:f.addr.value.trim(), ind:'의료기기', prod:f.field.value.trim(), msg:f.msg.value.trim()||'-', member:false, summary }) });
     f.reset();
     say(true,'✓ 신청이 접수되었습니다. (접수번호 '+no+') 협회 담당자가 빠르게 연락드리겠습니다.','✓ 申请已提交（编号 '+no+'），协会负责人将尽快与您联系。');
   } catch (err) {
